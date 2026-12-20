@@ -18,7 +18,7 @@ body {
 }
 
 .sa-remove-student-btn {
-  background: #fff;
+  background: #ed8787;
   color: #495057;
   border: 1px solid #dc3545;
   font-weight: 500;
@@ -227,12 +227,14 @@ body {
 
 #attempts-list .task-set-item {
   cursor: pointer;
-  border: 2px solid #dee2e6;
-  border-radius: 0.35rem;
-  background: #fff;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  border-left: 3px solid var(--gray);
+  background: var(--card);
+  padding: .75rem .9rem;
+  box-shadow: var(--shadow);
   margin-bottom: 0;
-  transition: all 0.2s ease;
+  transition: box-shadow .15s, border-color .15s, transform .12s;
 }
 
 #attempts-list .task-set-item:hover {
