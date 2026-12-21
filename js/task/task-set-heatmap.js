@@ -29,6 +29,15 @@ const STATUS_LABELS = {
 
 let hmCurrentSort = 'name';
 
+let hmTaskSortIndex = 0;
+
+const TASK_STATUS_ORDER = {
+	completed: 0,
+	in_progress: 1,
+	struggling: 1,
+	not_started: 2,
+}
+
 function hmSortStudents(students, mode) {
 	const arr = [...students];
 	const countStatus  = (s, st) => s.cells.filter(c => c.status === st).length;
@@ -46,6 +55,16 @@ function hmSortStudents(students, mode) {
 		});
 		return mode === 'least' ? arr.reverse() : arr;
 	}
+	if (mode === 'task-status') {
+		arr.sort((a,b) => {
+			const statusA = a.cells[hmTaskSortIndex]?.status;
+			const statusB = b.cells[hmTaskSortIndex]?.status;
+			const rankA = TASK_STATUS_ORDER[statusA] ?? 2;
+			const rankB = TASK_STATUS_ORDER[statusB] ?? 2;
+			return rankA - rankB
+		});
+	}
+	
 	return arr;
 }
 
