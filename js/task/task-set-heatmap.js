@@ -1,6 +1,7 @@
 import { escapeHtml } from '../utils/ui-utils.js';
 import { fetchJsonWithError } from '../utils/api-utils.js';
 import { getStudentDisplayName } from '../utils/student-display.js';
+// import { event } from 'jquery';
 
 let heatmapSetId = null;
 let hmTasks = null;
@@ -63,6 +64,7 @@ function hmSortStudents(students, mode) {
 			const rankB = TASK_STATUS_ORDER[statusB] ?? 2;
 			return rankA - rankB
 		});
+		return mode === 'task-status-reverse' ? arr.reverse() : arr;
 	}
 	
 	return arr;
@@ -224,6 +226,12 @@ function hmRenderTable(tasks, students, taskSet) {
 			<span class="hm-th-num">T${ti + 1}</span>
 			<span class="hm-th-name">${escapeHtml(task.title)}</span>
 			<span class="hm-th-peek"><i class="fas fa-eye"></i></span>
+			<span class="hm-task-sort-btn-up" data-task-idx="${ti}">
+				<i class="fas fa-arrow-up fa-2x"
+			</span>
+			<span class="hm-task-sort-btn-down" data-task-idx="${ti}">
+				<i class="fas fa-arrow-down"
+			</span>
 		</th>`;
 	});
 	thead += '<th class="hm-progress-th">Progress</th>';
@@ -308,6 +316,24 @@ function hmRenderTable(tasks, students, taskSet) {
 			}
 		});
 	});
+
+	table.querySelectorAll('.hm-task-sort-btn-up').forEach(button => {
+		button.addEventListener('click', event => {
+			event.stopPropagation();
+			hmTaskSortIndex = Number(button.dataset.taskIdx);
+			hmCurrentSort = 'task-status';
+			hmRenderTable(tasks, students, taskSet)
+		});
+	});
+	
+	table.querySelectorAll('.hm-task-sort-btn-down').forEach(button => {
+		button.addEventListener('click', event => {
+			event.stopPropagation();
+			hmTaskSortIndex = Number(button.dataset.taskIdx);
+			hmCurrentSort = 'task-status-reverse';
+			hmRenderTable(tasks, students, taskSet)
+		})
+	})
 }
 
 // ─── Heatmap: load and render ──────────────────────────────────────────────
