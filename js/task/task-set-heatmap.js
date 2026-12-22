@@ -56,7 +56,7 @@ function hmSortStudents(students, mode) {
 		});
 		return mode === 'least' ? arr.reverse() : arr;
 	}
-	if (mode === 'task-status') {
+	if (mode === 'task-status' || mode === 'task-status-reverse') {
 		arr.sort((a,b) => {
 			const statusA = a.cells[hmTaskSortIndex]?.status;
 			const statusB = b.cells[hmTaskSortIndex]?.status;
