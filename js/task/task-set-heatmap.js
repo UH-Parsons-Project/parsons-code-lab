@@ -2,6 +2,7 @@ import { escapeHtml } from '../utils/ui-utils.js';
 import { fetchJsonWithError } from '../utils/api-utils.js';
 import { getStudentDisplayName } from '../utils/student-display.js';
 // import { event } from 'jquery';
+// import { event } from 'jquery';
 
 let heatmapSetId = null;
 let hmTasks = null;
@@ -181,19 +182,19 @@ function hmRenderControls(tasks, students, onSort) {
 	container.innerHTML = `
 		<span class="hm-controls-label">Sort by</span>
 		<div class="hm-sort-group" id="hm-sort-group">
-			<button class="hm-sort-btn active" data-sort="name">Name A→Z</button>
 			<button class="hm-sort-btn" data-sort="most">Most complete</button>
 			<button class="hm-sort-btn" data-sort="least">Least complete</button>
 		</div>
 	`;
-	container.querySelector('#hm-sort-group').addEventListener('click', e => {
-		const btn = e.target.closest('.hm-sort-btn');
+
+	container.querySelector('#hm-sort-btn').addEventListener('click', e => {
+		const btn = e.target.closest('hm-sort-btn');
 		if (!btn) return;
-		container.querySelectorAll('.hm-sort-btn').forEach(b => b.classList.remove('active'));
+		container.querySelectorAll('.hm-sort-btn').forEach(b=>b.classList.remove('active'));
 		btn.classList.add('active');
-		hmCurrentSort = btn.dataset.sort;
+		hmCurrentSort=btn.dataset.sort;
 		onSort();
-	});
+	})
 }
 
 // ─── Heatmap: render legend ────────────────────────────────────────────────
@@ -220,7 +221,7 @@ function hmRenderTable(tasks, students, taskSet) {
 
 	let thead = '<thead>';
 	thead += '<tr>';
-	thead += '<th class="hm-corner-th">Student</th>';
+	thead += '<th class="hm-corner-th">Student <button class="hm-sort-btn active" data-sort="name">Name A→Z</button></th>';
 	tasks.forEach((task, ti) => {
 		thead += `<th class="hm-task-th" data-task-idx="${ti}" title="Click to preview task: ${escapeHtml(task.title)}">
 			<span class="hm-th-num">T${ti + 1}</span>
@@ -316,6 +317,13 @@ function hmRenderTable(tasks, students, taskSet) {
 			}
 		});
 	});
+
+	table.querySelectorAll('hm-sort-btn-active').forEach(button => {
+		button.addEventListener('click', e => {
+			hmCurrentSort = 'name';
+			hmRenderTable(tasks, students, taskSet)
+		});
+	})
 
 	table.querySelectorAll('.hm-task-sort-btn-up').forEach(button => {
 		button.addEventListener('click', event => {
