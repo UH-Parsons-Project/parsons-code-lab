@@ -1,8 +1,6 @@
 import { escapeHtml } from '../utils/ui-utils.js';
 import { fetchJsonWithError } from '../utils/api-utils.js';
 import { getStudentDisplayName } from '../utils/student-display.js';
-// import { event } from 'jquery';
-// import { event } from 'jquery';
 
 let heatmapSetId = null;
 let hmTasks = null;
@@ -181,27 +179,6 @@ async function hmOpenTaskPreview(task, taskSet) {
 		hmModalBody.innerHTML = `<div class="hm-modal-loading" style="color:var(--red)"><i class="fas fa-exclamation-triangle"></i> ${escapeHtml(err.message)}</div>`;
 	}
 }
-
-// ─── Heatmap: render controls ──────────────────────────────────────────────
-// function hmRenderControls(tasks, students, onSort) {
-// 	const container = document.getElementById('hm-controls');
-// 	container.innerHTML = `
-// 		<span class="hm-controls-label">Sort by</span>
-// 		<div class="hm-sort-group" id="hm-sort-group">
-// 			<button class="hm-sort-btn" data-sort="most">Most complete</button>
-// 			<button class="hm-sort-btn" data-sort="least">Least complete</button>
-// 		</div>
-// 	`;
-
-// 	container.querySelector('#hm-sort-group').addEventListener('click', e => {
-// 		const btn = e.target.closest('hm-sort-btn');
-// 		if (!btn) return;
-// 		container.querySelectorAll('.hm-sort-btn').forEach(b=>b.classList.remove('active'));
-// 		btn.classList.add('active');
-// 		hmCurrentSort=btn.dataset.sort;
-// 		onSort();
-// 	})
-// }
 
 // ─── Heatmap: render legend ────────────────────────────────────────────────
 function hmRenderLegend() {
@@ -383,7 +360,6 @@ export async function loadHeatmap(taskSet, setId) {
 		hmStudents = students;
 		hmTaskSet = taskSet;
 
-		// hmRenderControls(tasks, students, () => hmRenderTable(tasks, students, taskSet));
 		hmRenderLegend();
 		hmRenderTable(tasks, students, taskSet);
 	} catch (err) {
