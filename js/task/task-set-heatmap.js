@@ -45,7 +45,13 @@ function hmSortStudents(students, mode) {
 	const uncompleted  = s => s.cells.filter(c => c.status !== 'completed').length;
 	const attemptsOnUncompleted = s => s.cells.filter(c => c.status !== 'completed').reduce((sum, c) => sum + (c.attempts || 0), 0);
 
-	if (mode === 'name') return arr.sort((a, b) => a.username.localeCompare(b.username));
+	if (mode === 'name' || mode == 'name-reverse') {
+		arr.sort((a, b) => {
+			a.username.localeCompare(b.username)
+			return arr;
+		});
+		return mode == 'name-reverse' ? arr.reverse() : arr;
+	}
 	if (mode === 'most' || mode === 'least') {
 		arr.sort((a, b) => {
 			const cmp1 = countStatus(b, 'completed') - countStatus(a, 'completed');
@@ -181,7 +187,6 @@ function hmRenderControls(tasks, students, onSort) {
 	container.innerHTML = `
 		<span class="hm-controls-label">Sort by</span>
 		<div class="hm-sort-group" id="hm-sort-group">
-			<button class="hm-sort-btn active" data-sort="name">Name A→Z</button>
 			<button class="hm-sort-btn" data-sort="most">Most complete</button>
 			<button class="hm-sort-btn" data-sort="least">Least complete</button>
 		</div>
@@ -220,7 +225,13 @@ function hmRenderTable(tasks, students, taskSet) {
 
 	let thead = '<thead>';
 	thead += '<tr>';
-	thead += '<th class="hm-corner-th">Student</th>';
+	thead += `<th class="hm-corner-th">
+		Student
+		<div class="hm-sort-group" id="hm-sort-group">
+			<button class="hm-sort-btn active" data-sort="name" style="margin-top: 15px">Name A→Z</button>
+			<button class="hm-sort-btn" data-sort="name-reverse" style="margin-top: 15px">Name Z→A</button>
+		</div>
+	</th>`;
 	tasks.forEach((task, ti) => {
 		thead += `<th class="hm-task-th" data-task-idx="${ti}" title="Click to preview task: ${escapeHtml(task.title)}">
 			<span class="hm-th-num">T${ti + 1}</span>
@@ -315,6 +326,15 @@ function hmRenderTable(tasks, students, taskSet) {
 					`/student-task-statistics?student_id=${encodeURIComponent(s.id)}&student=${encodeURIComponent(displayName)}&task_id=${tasks[ti].id}&set_id=${heatmapSetId}`;
 			}
 		});
+	});
+
+	table.querySelector('#hm-sort-group').addEventListener('click', e => {
+		const btn = e.target.closest('.hm-sort-btn');
+		if (!btn) return;
+		table.querySelectorAll('.hm-sort-btn').forEach(b => b.classList.remove('active'));
+		btn.classList.add('active');
+		hmCurrentSort = btn.dataset.sort;
+		hmRenderTable(tasks, students, taskSet);
 	});
 
 	table.querySelectorAll('.hm-task-sort-btn-up').forEach(button => {
