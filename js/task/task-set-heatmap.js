@@ -2,6 +2,7 @@ import { escapeHtml } from '../utils/ui-utils.js';
 import { fetchJsonWithError } from '../utils/api-utils.js';
 import { getStudentDisplayName } from '../utils/student-display.js';
 
+
 let heatmapSetId = null;
 let hmTasks = null;
 let hmStudents = null;
@@ -188,7 +189,7 @@ function hmRenderLegend() {
 		<span class="hm-legend-item"><span class="hm-swatch hm-s-in_progress"></span>In progress <span style="font-size:.7rem;opacity:.6;margin-left:.2rem;">(# = attempts)</span></span>
 		<span class="hm-legend-item"><span class="hm-swatch hm-s-struggling"></span>Struggling <span style="font-size:.7rem;opacity:.6;margin-left:.2rem;">(# = attempts)</span></span>
 		<span class="hm-legend-item"><span class="hm-swatch hm-s-not_started"></span>Not started</span>
-		<span class="hm-legend-note">Click any cell to view student × task detail</span>
+		<span class="hm-legend-note">Click any cell to view student × task detail. Click any task title to open a preview of the task.</span>
 	`;
 }
 
@@ -215,7 +216,6 @@ function hmRenderTable(tasks, students, taskSet) {
 		thead += `<th class="hm-task-th" data-task-idx="${ti}" title="Click to preview task: ${escapeHtml(task.title)}">
 			<span class="hm-th-num">T${ti + 1}</span>
 			<span class="hm-th-name">${escapeHtml(task.title)}</span>
-			<span class="hm-th-peek"><i class="fas fa-eye"></i></span>
 			<span class="hm-task-sort-btn-up" data-task-idx="${ti}">
 				<i class="fas fa-arrow-up fa-2x"
 			</span>
@@ -227,8 +227,8 @@ function hmRenderTable(tasks, students, taskSet) {
 	thead += `<th class="hm-progress-th">
 	Progress
 		<div class="hm-sort-group" id="hm-sort-group-most-least">
-			<button class="hm-sort-btn" data-sort="most">Most complete</button>
-			<button class="hm-sort-btn" data-sort="least">Least complete</button>
+			<button class="hm-sort-btn" data-sort="most" style="margin-top: 15px">Most complete</button>
+			<button class="hm-sort-btn" data-sort="least" style="margin-top: 15px">Least complete</button>
 		</div>
 	</th>`;
 	thead += '</tr>';
