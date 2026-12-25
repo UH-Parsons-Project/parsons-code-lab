@@ -187,7 +187,7 @@ test('clicking a task header opens the task preview modal', async ({ page }) => 
   await navigateToHeatmap(page, taskSetTitle);
 
   await expect(page.locator('#hm-modal-overlay')).not.toHaveClass(/open/);
-  await page.locator('.hm-task-th').first().click();
+  await page.locator('.hm-th-name').first().click();
   await expect(page.locator('#hm-modal-overlay')).toHaveClass(/open/);
 });
 
@@ -196,7 +196,7 @@ test('task preview modal shows model answer and task instructions', async ({ pag
   const { taskSetTitle } = await setupTeacherWithTaskSet(page, unique);
 
   await navigateToHeatmap(page, taskSetTitle);
-  await page.locator('.hm-task-th').first().click();
+  await page.locator('.hm-th-name').first().click();
 
   await expect(page.locator('#hm-modal-overlay')).toHaveClass(/open/);
   await expect(page.locator('.hm-modal-section-label', { hasText: 'Task Instructions' })).toBeVisible({ timeout: 10000 });
@@ -209,7 +209,7 @@ test('task preview modal closes with close button', async ({ page }) => {
   const { taskSetTitle } = await setupTeacherWithTaskSet(page, unique);
 
   await navigateToHeatmap(page, taskSetTitle);
-  await page.locator('.hm-task-th').first().click();
+  await page.locator('.hm-th-name').first().click();
   await expect(page.locator('#hm-modal-overlay')).toHaveClass(/open/);
 
   await page.locator('#hm-modal-close').click();
@@ -221,7 +221,7 @@ test('task preview modal View Task Statistics link points to correct page', asyn
   const { taskSetTitle } = await setupTeacherWithTaskSet(page, unique);
 
   await navigateToHeatmap(page, taskSetTitle);
-  await page.locator('.hm-task-th').first().click();
+  await page.locator('.hm-th-name').first().click();
 
   const statsLink = page.locator('.hm-modal-btn-stats');
   await expect(statsLink).toBeVisible();

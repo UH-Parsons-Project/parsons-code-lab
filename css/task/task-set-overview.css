@@ -864,7 +864,7 @@ h3.mb-3 {
 .hm-progress-th {
   min-width: 115px; width: 115px; padding: .7rem .75rem;
   font-size: .7rem; font-weight: 800; text-transform: uppercase;
-  letter-spacing: .07em; color: var(--text-muted); text-align: center;
+  letter-spacing: .07em; color: var(--text-muted); text-align: left;
   border-left: 2px solid var(--border);
 }
 .hm-progress-rate-th { border-left: 2px solid var(--border); background: var(--card); }
@@ -956,10 +956,6 @@ h3.mb-3 {
 /* Task header click hint */
 .hm-task-th { cursor: pointer; transition: background .15s; }
 .hm-task-th:hover { background: #f1f5f9; }
-.hm-th-peek {
-  display: block; font-size: .56rem; font-weight: 600; color: var(--brand-dark);
-  margin-top: .15rem; opacity: .7; letter-spacing: .02em;
-}
 
 /* Task preview modal */
 .hm-modal-overlay {

@@ -2,6 +2,7 @@ import { escapeHtml } from '../utils/ui-utils.js';
 import { fetchJsonWithError } from '../utils/api-utils.js';
 import { getStudentDisplayName } from '../utils/student-display.js';
 
+
 let heatmapSetId = null;
 let hmTasks = null;
 let hmStudents = null;
@@ -29,13 +30,28 @@ const STATUS_LABELS = {
 
 let hmCurrentSort = 'name';
 
+let hmTaskSortIndex = 0;
+
+const TASK_STATUS_ORDER = {
+	completed: 0,
+	in_progress: 1,
+	struggling: 1,
+	not_started: 2,
+}
+
 function hmSortStudents(students, mode) {
 	const arr = [...students];
 	const countStatus  = (s, st) => s.cells.filter(c => c.status === st).length;
 	const uncompleted  = s => s.cells.filter(c => c.status !== 'completed').length;
 	const attemptsOnUncompleted = s => s.cells.filter(c => c.status !== 'completed').reduce((sum, c) => sum + (c.attempts || 0), 0);
 
-	if (mode === 'name') return arr.sort((a, b) => a.username.localeCompare(b.username));
+	if (mode === 'name' || mode == 'name-reverse') {
+		arr.sort((a, b) => {
+			a.username.localeCompare(b.username)
+			return arr;
+		});
+		return mode == 'name-reverse' ? arr.reverse() : arr;
+	}
 	if (mode === 'most' || mode === 'least') {
 		arr.sort((a, b) => {
 			const cmp1 = countStatus(b, 'completed') - countStatus(a, 'completed');
@@ -46,6 +62,17 @@ function hmSortStudents(students, mode) {
 		});
 		return mode === 'least' ? arr.reverse() : arr;
 	}
+	if (mode === 'task-status' || mode === 'task-status-reverse') {
+		arr.sort((a,b) => {
+			const statusA = a.cells[hmTaskSortIndex]?.status;
+			const statusB = b.cells[hmTaskSortIndex]?.status;
+			const rankA = TASK_STATUS_ORDER[statusA] ?? 2;
+			const rankB = TASK_STATUS_ORDER[statusB] ?? 2;
+			return rankA - rankB
+		});
+		return mode === 'task-status-reverse' ? arr.reverse() : arr;
+	}
+	
 	return arr;
 }
 
@@ -154,27 +181,6 @@ async function hmOpenTaskPreview(task, taskSet) {
 	}
 }
 
-// ─── Heatmap: render controls ──────────────────────────────────────────────
-function hmRenderControls(tasks, students, onSort) {
-	const container = document.getElementById('hm-controls');
-	container.innerHTML = `
-		<span class="hm-controls-label">Sort by</span>
-		<div class="hm-sort-group" id="hm-sort-group">
-			<button class="hm-sort-btn active" data-sort="name">Name A→Z</button>
-			<button class="hm-sort-btn" data-sort="most">Most complete</button>
-			<button class="hm-sort-btn" data-sort="least">Least complete</button>
-		</div>
-	`;
-	container.querySelector('#hm-sort-group').addEventListener('click', e => {
-		const btn = e.target.closest('.hm-sort-btn');
-		if (!btn) return;
-		container.querySelectorAll('.hm-sort-btn').forEach(b => b.classList.remove('active'));
-		btn.classList.add('active');
-		hmCurrentSort = btn.dataset.sort;
-		onSort();
-	});
-}
-
 // ─── Heatmap: render legend ────────────────────────────────────────────────
 function hmRenderLegend() {
 	document.getElementById('hm-legend').innerHTML = `
@@ -183,7 +189,7 @@ function hmRenderLegend() {
 		<span class="hm-legend-item"><span class="hm-swatch hm-s-in_progress"></span>In progress <span style="font-size:.7rem;opacity:.6;margin-left:.2rem;">(# = attempts)</span></span>
 		<span class="hm-legend-item"><span class="hm-swatch hm-s-struggling"></span>Struggling <span style="font-size:.7rem;opacity:.6;margin-left:.2rem;">(# = attempts)</span></span>
 		<span class="hm-legend-item"><span class="hm-swatch hm-s-not_started"></span>Not started</span>
-		<span class="hm-legend-note">Click any cell to view student × task detail</span>
+		<span class="hm-legend-note">Click any cell to view student × task detail. Click any task title to open a preview of the task.</span>
 	`;
 }
 
@@ -199,15 +205,32 @@ function hmRenderTable(tasks, students, taskSet) {
 
 	let thead = '<thead>';
 	thead += '<tr>';
-	thead += '<th class="hm-corner-th">Student</th>';
+	thead += `<th class="hm-corner-th">
+		Student
+		<div class="hm-sort-group" id="hm-sort-group">
+			<button class="hm-sort-btn active" data-sort="name" style="margin-top: 15px">Name A→Z</button>
+			<button class="hm-sort-btn" data-sort="name-reverse" style="margin-top: 15px">Name Z→A</button>
+		</div>
+	</th>`;
 	tasks.forEach((task, ti) => {
 		thead += `<th class="hm-task-th" data-task-idx="${ti}" title="Click to preview task: ${escapeHtml(task.title)}">
 			<span class="hm-th-num">T${ti + 1}</span>
 			<span class="hm-th-name">${escapeHtml(task.title)}</span>
-			<span class="hm-th-peek"><i class="fas fa-eye"></i></span>
+			<span class="hm-task-sort-btn-up" data-task-idx="${ti}">
+				<i class="fas fa-arrow-up fa-2x"
+			</span>
+			<span class="hm-task-sort-btn-down" data-task-idx="${ti}">
+				<i class="fas fa-arrow-down"
+			</span>
 		</th>`;
 	});
-	thead += '<th class="hm-progress-th">Progress</th>';
+	thead += `<th class="hm-progress-th">
+	Progress
+		<div class="hm-sort-group" id="hm-sort-group-most-least">
+			<button class="hm-sort-btn" data-sort="most" style="margin-top: 15px">Most complete</button>
+			<button class="hm-sort-btn" data-sort="least" style="margin-top: 15px">Least complete</button>
+		</div>
+	</th>`;
 	thead += '</tr>';
 
 	thead += '<tr>';
@@ -289,6 +312,42 @@ function hmRenderTable(tasks, students, taskSet) {
 			}
 		});
 	});
+
+	table.querySelector('.hm-sort-group').addEventListener('click', e => {
+		const btn = e.target.closest('.hm-sort-btn');
+		if (!btn) return;
+		table.querySelectorAll('.hm-sort-btn').forEach(b=>b.classList.remove('active'));
+		btn.classList.add('active');
+		hmCurrentSort=btn.dataset.sort;
+		hmRenderTable(tasks, students, taskSet);
+	});
+
+	table.querySelector('#hm-sort-group-most-least').addEventListener('click', e => {
+		const btn = e.target.closest('.hm-sort-btn');
+		if (!btn) return;
+		table.querySelectorAll('.hm-sort-btn').forEach(b=>b.classList.remove('active'));
+		btn.classList.add('active');
+		hmCurrentSort=btn.dataset.sort;
+		hmRenderTable(tasks, students, taskSet);
+	});
+
+	table.querySelectorAll('.hm-task-sort-btn-up').forEach(button => {
+		button.addEventListener('click', event => {
+			event.stopPropagation();
+			hmTaskSortIndex = Number(button.dataset.taskIdx);
+			hmCurrentSort = 'task-status';
+			hmRenderTable(tasks, students, taskSet)
+		});
+	});
+	
+	table.querySelectorAll('.hm-task-sort-btn-down').forEach(button => {
+		button.addEventListener('click', event => {
+			event.stopPropagation();
+			hmTaskSortIndex = Number(button.dataset.taskIdx);
+			hmCurrentSort = 'task-status-reverse';
+			hmRenderTable(tasks, students, taskSet)
+		})
+	})
 }
 
 // ─── Heatmap: load and render ──────────────────────────────────────────────
@@ -301,7 +360,6 @@ export async function loadHeatmap(taskSet, setId) {
 		hmStudents = students;
 		hmTaskSet = taskSet;
 
-		hmRenderControls(tasks, students, () => hmRenderTable(tasks, students, taskSet));
 		hmRenderLegend();
 		hmRenderTable(tasks, students, taskSet);
 	} catch (err) {
