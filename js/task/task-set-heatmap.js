@@ -193,7 +193,7 @@ function hmRenderControls(tasks, students, onSort) {
 		</div>
 	`;
 
-	container.querySelector('#hm-sort-btn').addEventListener('click', e => {
+	container.querySelector('#hm-sort-group').addEventListener('click', e => {
 		const btn = e.target.closest('hm-sort-btn');
 		if (!btn) return;
 		container.querySelectorAll('.hm-sort-btn').forEach(b=>b.classList.remove('active'));
@@ -333,9 +333,9 @@ function hmRenderTable(tasks, students, taskSet) {
 	table.querySelector('#hm-sort-group').addEventListener('click', e => {
 		const btn = e.target.closest('.hm-sort-btn');
 		if (!btn) return;
-		table.querySelectorAll('.hm-sort-btn').forEach(b => b.classList.remove('active'));
+		table.querySelectorAll('.hm-sort-btn').forEach(b=>b.classList.remove('active'));
 		btn.classList.add('active');
-		hmCurrentSort = btn.dataset.sort;
+		hmCurrentSort=btn.dataset.sort;
 		hmRenderTable(tasks, students, taskSet);
 	});
 
